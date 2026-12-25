@@ -1,6 +1,6 @@
-import { describeDraft, type NoteDraft } from "./lib/draft";
+import { describeDraft, type NoteDraft, type SavedNote } from "./lib/draft";
 
-export type { NoteDraft, NoteStatus } from "./lib/draft";
+export type { NoteDraft, NoteStatus, SavedNote } from "./lib/draft";
 
 /**
  * Everything the note editor shows about what the Student has typed: the
@@ -8,7 +8,7 @@ export type { NoteDraft, NoteStatus } from "./lib/draft";
  */
 export function describeNoteDraft(input: {
   draft: string;
-  saved: { body: string; updatedAt: string } | null;
+  saved: SavedNote | null;
   saving: boolean;
   error: string | undefined;
 }): NoteDraft {

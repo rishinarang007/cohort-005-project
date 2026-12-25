@@ -1,5 +1,7 @@
 import { MAX_NOTE_LENGTH } from "~/lib/notes";
 
+export type SavedNote = { body: string; updatedAt: string };
+
 export type NoteStatus =
   | { kind: "error"; message: string }
   | { kind: "saving" }
@@ -22,7 +24,7 @@ export function describeDraft({
   error,
 }: {
   draft: string;
-  saved: { body: string; updatedAt: string } | null;
+  saved: SavedNote | null;
   saving: boolean;
   error: string | undefined;
 }): NoteDraft {
@@ -52,7 +54,7 @@ function statusOf({
   saving: boolean;
   error: string | undefined;
   changed: boolean;
-  saved: { updatedAt: string } | null;
+  saved: SavedNote | null;
 }): NoteStatus {
   if (saving) return { kind: "saving" };
   if (error) return { kind: "error", message: error };

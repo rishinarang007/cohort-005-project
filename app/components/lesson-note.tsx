@@ -9,13 +9,10 @@ import {
   describeNoteDraft,
   type NoteDraft,
   type NoteStatus,
+  type SavedNote,
 } from "~/modules/lesson-notes";
 
-export function LessonNote({
-  note,
-}: {
-  note: { body: string; updatedAt: string } | null;
-}) {
+export function LessonNote({ note }: { note: SavedNote | null }) {
   const fetcher = useFetcher<{ ok: boolean; error?: string }>();
   const [draft, setDraft] = useState(note?.body ?? "");
   const describedDraft = describeNoteDraft({
