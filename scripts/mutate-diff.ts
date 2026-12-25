@@ -13,6 +13,10 @@
  * - It is staged or unstaged in the work tree now.
  * - It is in an untracked file. A new file is yours, so every line counts.
  *
+ * Set `MUTATION_BASE` to a ref to measure from its merge base with HEAD
+ * instead. The review workflow does: its branch starts at the pull request's
+ * head, so the reflog would leave out the pull request itself.
+ *
  * You can also name the files or directories yourself. That skips the diff
  * and grades every line of them:
  *
@@ -94,6 +98,9 @@ function git(args: string[], { optional = false } = {}): string[] {
  * changes, which is still a usable result.
  */
 function findDiffBase(): string | null {
+  const explicit = process.env.MUTATION_BASE;
+  if (explicit) return git(["merge-base", "HEAD", explicit])[0];
+
   const branch = git(["symbolic-ref", "--quiet", "--short", "HEAD"], {
     optional: true,
   })[0];

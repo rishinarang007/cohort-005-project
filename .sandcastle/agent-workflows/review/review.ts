@@ -35,16 +35,22 @@ const git = (...args: string[]): string =>
 // The diff after the agent's commits: the comments land on that.
 const hunks = diffLines(git("diff", `origin/${BASE_REF}...HEAD`));
 const { comments: found }: z.infer<typeof reviewSchema> = result.output;
-const comments = found.filter(({ path: file, line }) => {
-  if (hunks.get(file)?.has(line)) return true;
-  console.error(`Dropping the comment on ${file}:${line}: not in the diff.`);
-  return false;
-});
+const isInDiff = ({ path: file, line }: { path: string; line: number }) =>
+  hunks.get(file)?.has(line) ?? false;
+const comments = found.filter(isInDiff);
+
+// GitHub rejects a comment outside the diff. The verdict only counts the
+// findings left, so these go in the review body or nobody sees them.
+const outside = found
+  .filter((comment) => !isInDiff(comment))
+  .map(({ path: file, line, body }) => `**\`${file}:${line}\`**\n\n${body}`);
+const intro =
+  "The findings this review left for you. The verdict is in its own comment.";
 
 // The request body for POST /repos/{owner}/{repo}/pulls/{n}/reviews.
 writeJson("review-comments.json", {
   commit_id: git("rev-parse", "HEAD").trim(),
   event: "COMMENT",
-  body: "The findings this review left for you, on their lines. The verdict is in its own comment.",
+  body: found.length === 0 ? "" : [intro, ...outside].join("\n\n"),
   comments: comments.map((comment) => ({ ...comment, side: "RIGHT" })),
 });

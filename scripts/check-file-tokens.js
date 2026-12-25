@@ -1,7 +1,10 @@
 // Fails when a file is too big for an agent to read and edit in one go.
+// A file that was already too big in HEAD passes as long as it did not grow, so
+// a small change to it does not have to split the whole file.
 // Tokens are estimated as bytes / 4, which is close enough for code.
 // Usage: node scripts/check-file-tokens.js <file>...
 
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
 const MAX_TOKENS = 5000;
@@ -15,6 +18,22 @@ const IGNORED = [
   /^\.github\/workflows\/[^/]+\.yml$/,
 ];
 
+const tokensIn = (contents) => Math.ceil(contents.length / BYTES_PER_TOKEN);
+
+// Zero for a file that HEAD does not have: a new file gets no allowance.
+const tokensInHead = (file) => {
+  try {
+    return tokensIn(
+      execFileSync("git", ["show", `HEAD:./${file}`], {
+        maxBuffer: 64 * 1024 * 1024,
+        stdio: ["ignore", "pipe", "ignore"],
+      })
+    );
+  } catch {
+    return 0;
+  }
+};
+
 const isBinary = (contents) => contents.subarray(0, 8000).includes(0);
 
 const oversized = process.argv
@@ -25,18 +44,25 @@ const oversized = process.argv
   .filter(({ contents }) => !isBinary(contents))
   .map(({ file, contents }) => ({
     file,
-    tokens: Math.ceil(contents.length / BYTES_PER_TOKEN),
+    tokens: tokensIn(contents),
   }))
-  .filter(({ tokens }) => tokens > MAX_TOKENS);
+  .filter(({ tokens }) => tokens > MAX_TOKENS)
+  .map(({ file, tokens }) => ({ file, tokens, before: tokensInHead(file) }))
+  .filter(({ tokens, before }) => tokens > Math.max(before, MAX_TOKENS));
 
 if (oversized.length > 0) {
   console.error(`These files are over ${MAX_TOKENS} tokens (bytes / 4):\n`);
-  for (const { file, tokens } of oversized) {
-    console.error(`  ${file}: ~${tokens} tokens`);
+  for (const { file, tokens, before } of oversized) {
+    const grew = before > MAX_TOKENS ? `, up from ~${before}` : "";
+    console.error(`  ${file}: ~${tokens} tokens${grew}`);
   }
   console.error(`
-Split each file before you commit. Do not delete code or squash it onto fewer
-lines to get under the limit.
+A file marked "up from" was over the limit before your change. Move only the
+code you are changing into its own file, until this one is no bigger than it
+was. Splitting the rest is a separate change.
+
+Split every other file before you commit. Do not delete code or squash it onto
+fewer lines to get under the limit.
 
 How to split:
 - Find the seams. Look for groups of functions, components, or tests that
