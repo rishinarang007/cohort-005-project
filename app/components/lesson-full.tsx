@@ -12,7 +12,7 @@ import {
 import type { Route } from "../routes/+types/courses.$slug.lessons.$lessonId";
 import { CommentThread } from "~/components/comment-thread";
 import { CurriculumSidebar } from "~/components/lesson-curriculum-sidebar";
-import { LessonBreadcrumb } from "~/components/lesson-locked";
+import { LessonBreadcrumb } from "~/components/lesson-breadcrumb";
 import { LessonNote } from "~/components/lesson-note";
 import { QuizSection } from "~/components/lesson-quiz";
 import { YouTubePlayer } from "~/components/youtube-player";
