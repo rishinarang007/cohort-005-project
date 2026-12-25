@@ -21,7 +21,7 @@ import type { RenderedComment } from "~/components/comment-thread";
 import { renderComment } from "~/lib/comment-markdown.server";
 import { markdown, type Markdown } from "~/lib/text";
 
-export type CommentAuthor = {
+type CommentAuthor = {
   id: number;
   name: string;
   avatarUrl: string | null;
@@ -29,7 +29,7 @@ export type CommentAuthor = {
   isPlatformAdmin: boolean;
 };
 
-export type ThreadComment = {
+type ThreadComment = {
   id: number;
   body: Markdown;
   createdAt: string;
@@ -243,7 +243,7 @@ export function calculateWatchProgress(
   return Math.min(Math.round((maxPosition / videoDurationSeconds) * 100), 100);
 }
 
-export function getCourseForLesson(lessonId: number) {
+function getCourseForLesson(lessonId: number) {
   return db
     .select({
       courseId: courses.id,
@@ -362,7 +362,7 @@ export function getBestAttempt(userId: number, quizId: number) {
     .get();
 }
 
-export function calculateGrade(score: number): string {
+function calculateGrade(score: number): string {
   if (score >= 0.9) return "A";
   if (score >= 0.8) return "B";
   if (score >= 0.7) return "C";
@@ -370,7 +370,7 @@ export function calculateGrade(score: number): string {
   return "F";
 }
 
-export type QuestionResult = {
+type QuestionResult = {
   questionId: number;
   correct: boolean;
   selectedOptionId: number | null;
@@ -507,7 +507,7 @@ export async function renderThread(
   );
 }
 
-export type FlatLesson = {
+type FlatLesson = {
   id: number;
   title: string;
   moduleId: number;
