@@ -44,7 +44,9 @@ change to how the module stores its data leaves its tests alone.
 
 ## Keep files under 5000 tokens
 
-Keep every file under 5000 tokens.
+Keep every file under 5000 tokens. A file already over the limit may stay over
+it, but may not grow: move the code you are changing into its own file, and
+leave splitting the rest to a change of its own.
 
 ## Wrap related writes in a transaction
 
